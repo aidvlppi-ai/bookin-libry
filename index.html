@@ -25,6 +25,10 @@
         }
     </script>
     <style>
+        /* Tetapan box-sizing global untuk mengelakkan elemen terkeluar dari bekas */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
         /* Pengoptimuman khas iOS Safari & iPhone 17 (Dynamic Island + Home Indicator) */
         html {
             -webkit-text-size-adjust: 100%;
@@ -41,6 +45,24 @@
         }
         .safe-bottom {
             padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+        }
+        /* Pembaikan khas elemen asli <input type="date"> dan <input type="time"> pada iOS Safari */
+        input[type="date"],
+        input[type="time"] {
+            -webkit-appearance: none;
+            appearance: none;
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            text-align: left;
+            padding-left: 2.5rem;
+            padding-right: 0.75rem;
+        }
+        input[type="date"]::-webkit-date-and-time-value,
+        input[type="time"]::-webkit-date-and-time-value {
+            text-align: left;
+            margin: 0;
         }
         /* Saiz fon minimum 16px pada input mudah alih supaya iOS Safari tidak melakukan zum automatik */
         @media screen and (max-width: 640px) {
@@ -61,13 +83,13 @@
 
     <!-- Navigasi Utama (Header) -->
     <header class="relative z-20 border-b border-emerald-200/80 bg-white/90 backdrop-blur-md sticky top-0 shadow-xs safe-top">
-        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
-            <div class="flex items-center space-x-2.5 min-w-0">
-                <div class="p-2 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl shadow-md shadow-emerald-500/25 shrink-0">
-                    <i data-lucide="book-open" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-2 min-w-0">
+                <div class="p-1.5 sm:p-2 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl shadow-md shadow-emerald-500/25 shrink-0">
+                    <i data-lucide="book-open" class="w-4 h-4 sm:w-6 sm:h-6 text-white"></i>
                 </div>
                 <div class="truncate">
-                    <h1 class="text-base sm:text-xl font-bold bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-600 bg-clip-text text-transparent truncate">
+                    <h1 class="text-[15px] sm:text-xl font-bold bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-600 bg-clip-text text-transparent truncate">
                         e-Pustaka Booking
                     </h1>
                     <p class="text-xs text-emerald-700/80 hidden sm:block">Sistem Tempahan Kemasukan Perpustakaan</p>
@@ -77,25 +99,25 @@
             <!-- Penunjuk Status Kapasiti Semasa -->
             <div class="flex items-center space-x-1.5 sm:space-x-3 shrink-0">
                 <button type="button" onclick="openAdminGateModal()" id="sheetStatusBtn" title="Tetapan Pangkalan Data (Admin Sahaja)"
-                    class="flex items-center gap-1.5 bg-white active:scale-95 hover:bg-emerald-50 border border-emerald-200 px-2.5 sm:px-3 py-1.5 min-h-[36px] rounded-full text-xs font-medium text-slate-700 shadow-2xs transition-all cursor-pointer">
+                    class="flex items-center gap-1.5 bg-white active:scale-95 hover:bg-emerald-50 border border-emerald-200 px-2.5 sm:px-3 py-1.5 min-h-[34px] rounded-full text-xs font-medium text-slate-700 shadow-2xs transition-all cursor-pointer">
                     <i data-lucide="lock" id="sheetLockIcon" class="w-3.5 h-3.5 text-emerald-700"></i>
                     <span id="sheetStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
                     <span id="sheetStatusText" class="hidden md:inline">Admin: Google Sheet</span>
                     <span class="md:hidden">Admin</span>
                 </button>
-                <div class="flex items-center space-x-1.5 sm:space-x-2.5 bg-emerald-50 border border-emerald-200 px-2.5 sm:px-3.5 py-1.5 min-h-[36px] rounded-full text-xs sm:text-sm shadow-2xs">
+                <div class="flex items-center space-x-1.5 sm:space-x-2.5 bg-emerald-50 border border-emerald-200 px-2.5 sm:px-3.5 py-1.5 min-h-[34px] rounded-full text-xs sm:text-sm shadow-2xs">
                     <span class="relative flex h-2 w-2 sm:h-2.5 sm:w-2.5">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2 sm:h-2.5 sm:w-2.5 bg-emerald-500"></span>
                     </span>
-                    <span class="text-slate-600"><span class="hidden xs:inline">Kapasiti: </span><strong id="capacityCount" class="text-emerald-900 font-semibold">0</strong>/150</span>
+                    <span class="text-slate-600"><span class="hidden sm:inline">Kapasiti: </span><strong id="capacityCount" class="text-emerald-900 font-semibold">0</strong>/150</span>
                 </div>
             </div>
         </div>
     </header>
 
     <!-- Kandungan Utama -->
-    <main class="relative z-10 flex-grow max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8">
+    <main class="relative z-10 flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
         
         <!-- Kotak Notifikasi (Mesej Sistem) -->
         <div id="toastContainer" class="fixed bottom-5 left-3.5 right-3.5 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none safe-bottom"></div>
@@ -103,7 +125,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start">
             
             <!-- Bahagian Kiri: Borang Tempahan (5 Kolum pada skrin besar) -->
-            <section id="formSection" class="lg:col-span-5 bg-white/95 border border-emerald-200/80 rounded-2xl p-5 sm:p-8 shadow-xl shadow-emerald-900/5 backdrop-blur-sm transition-all">
+            <section id="formSection" class="lg:col-span-5 w-full min-w-0 overflow-hidden bg-white/95 border border-emerald-200/80 rounded-2xl p-5 sm:p-6 shadow-xl shadow-emerald-900/5 backdrop-blur-sm transition-all">
                 <div class="mb-5 sm:mb-6 flex items-start justify-between gap-2">
                     <div>
                         <h2 id="formTitle" class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
@@ -176,48 +198,48 @@
                     </div>
 
                     <!-- Input Tarikh Kehadiran -->
-                    <div>
+                    <div class="w-full min-w-0">
                         <label for="tarikh" class="block text-sm font-medium text-slate-700 mb-1.5">
                             Tarikh Kehadiran <span class="text-rose-500">*</span>
                         </label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600/70">
+                        <div class="relative w-full max-w-full min-w-0 overflow-hidden rounded-xl">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600/70 z-10">
                                 <i data-lucide="calendar" class="w-4 h-4"></i>
                             </div>
                             <input type="date" id="tarikh" name="tarikh" required
-                                class="w-full pl-10 pr-4 py-3 sm:py-2.5 min-h-[46px] bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all [color-scheme:light]">
+                                class="block w-full max-w-full min-w-0 pl-10 pr-3 py-3 sm:py-2.5 min-h-[46px] bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 text-base sm:text-sm text-left focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all [color-scheme:light]">
                         </div>
                         <p id="err-tarikh" class="hidden text-xs text-rose-500 mt-1">Sila pilih tarikh kehadiran.</p>
                     </div>
 
-                    <!-- Masa Masuk & Masa Keluar (Grid 2 Kolum) -->
-                    <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                    <!-- Masa Masuk & Masa Keluar (Susunan bersih & kalis tindih pada iPhone 17) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-3.5 w-full min-w-0">
                         <!-- Masa Masuk -->
-                        <div>
+                        <div class="w-full min-w-0">
                             <label for="masaMasuk" class="block text-sm font-medium text-slate-700 mb-1.5">
                                 Masa Masuk <span class="text-rose-500">*</span>
                             </label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-emerald-600/70">
+                            <div class="relative w-full max-w-full min-w-0 overflow-hidden rounded-xl">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600/70 z-10">
                                     <i data-lucide="clock" class="w-4 h-4"></i>
                                 </div>
                                 <input type="time" id="masaMasuk" name="masaMasuk" required
-                                    class="w-full pl-9 pr-2.5 py-3 sm:py-2.5 min-h-[46px] bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all [color-scheme:light]">
+                                    class="block w-full max-w-full min-w-0 pl-10 pr-3 py-3 sm:py-2.5 min-h-[46px] bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 text-base sm:text-sm text-left focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all [color-scheme:light]">
                             </div>
                             <p id="err-masaMasuk" class="hidden text-xs text-rose-500 mt-1">Sila pilih masa masuk.</p>
                         </div>
 
                         <!-- Masa Keluar -->
-                        <div>
+                        <div class="w-full min-w-0">
                             <label for="masaKeluar" class="block text-sm font-medium text-slate-700 mb-1.5">
                                 Masa Keluar <span class="text-rose-500">*</span>
                             </label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-emerald-600/70">
+                            <div class="relative w-full max-w-full min-w-0 overflow-hidden rounded-xl">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600/70 z-10">
                                     <i data-lucide="clock-4" class="w-4 h-4"></i>
                                 </div>
                                 <input type="time" id="masaKeluar" name="masaKeluar" required
-                                    class="w-full pl-9 pr-2.5 py-3 sm:py-2.5 min-h-[46px] bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all [color-scheme:light]">
+                                    class="block w-full max-w-full min-w-0 pl-10 pr-3 py-3 sm:py-2.5 min-h-[46px] bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 text-base sm:text-sm text-left focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all [color-scheme:light]">
                             </div>
                             <p id="err-masaKeluar" class="hidden text-xs text-rose-500 mt-1">Masa keluar mesti selepas masa masuk.</p>
                         </div>
@@ -258,7 +280,7 @@
                     </span>
                 </div>
 
-                <!-- Kghalendar Semakan Slot (Elak Pertindihan) -->
+                <!-- Kalendar Semakan Slot (Elak Pertindihan) -->
                 <div class="bg-white/95 border border-emerald-200/80 rounded-2xl p-4 sm:p-8 shadow-xl shadow-emerald-900/5 backdrop-blur-sm">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4 mb-4 sm:mb-5">
                         <div>
