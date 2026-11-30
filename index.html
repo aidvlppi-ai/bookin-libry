@@ -2,7 +2,10 @@
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#059669">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>Sistem Tempahan Kemasukan Perpustakaan</title>
     <!-- Muat naik Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -15,14 +18,39 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
                     }
                 }
             }
         }
     </script>
+    <style>
+        /* Pengoptimuman khas iOS Safari & iPhone 17 (Dynamic Island + Home Indicator) */
+        html {
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+            scroll-behavior: smooth;
+        }
+        body {
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+            overflow-x: hidden;
+        }
+        .safe-top {
+            padding-top: env(safe-area-inset-top);
+        }
+        .safe-bottom {
+            padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+        }
+        /* Saiz fon minimum 16px pada input mudah alih supaya iOS Safari tidak melakukan zum automatik */
+        @media screen and (max-width: 640px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+    </style>
 </head>
-<body class="bg-emerald-50/60 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+<body class="bg-emerald-50/60 text-slate-800 font-sans antialiased min-h-[100dvh] flex flex-col selection:bg-emerald-500 selection:text-white">
 
     <!-- Latar Belakang Hiasan Cahaya Hijau Cerah -->
     <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
@@ -32,14 +60,14 @@
     </div>
 
     <!-- Navigasi Utama (Header) -->
-    <header class="relative z-10 border-b border-emerald-200/80 bg-white/85 backdrop-blur-md sticky top-0 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="p-2 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl shadow-md shadow-emerald-500/25">
-                    <i data-lucide="book-open" class="w-6 h-6 text-white"></i>
+    <header class="relative z-20 border-b border-emerald-200/80 bg-white/90 backdrop-blur-md sticky top-0 shadow-xs safe-top">
+        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-2.5 min-w-0">
+                <div class="p-2 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl shadow-md shadow-emerald-500/25 shrink-0">
+                    <i data-lucide="book-open" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
                 </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-bold bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-600 bg-clip-text text-transparent">
+                <div class="truncate">
+                    <h1 class="text-base sm:text-xl font-bold bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-600 bg-clip-text text-transparent truncate">
                         e-Pustaka Booking
                     </h1>
                     <p class="text-xs text-emerald-700/80 hidden sm:block">Sistem Tempahan Kemasukan Perpustakaan</p>
@@ -47,49 +75,49 @@
             </div>
 
             <!-- Penunjuk Status Kapasiti Semasa -->
-            <div class="flex items-center space-x-2 sm:space-x-3">
+            <div class="flex items-center space-x-1.5 sm:space-x-3 shrink-0">
                 <button type="button" onclick="openAdminGateModal()" id="sheetStatusBtn" title="Tetapan Pangkalan Data (Admin Sahaja)"
-                    class="flex items-center gap-1.5 bg-white hover:bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 shadow-2xs transition-colors cursor-pointer">
+                    class="flex items-center gap-1.5 bg-white active:scale-95 hover:bg-emerald-50 border border-emerald-200 px-2.5 sm:px-3 py-1.5 min-h-[36px] rounded-full text-xs font-medium text-slate-700 shadow-2xs transition-all cursor-pointer">
                     <i data-lucide="lock" id="sheetLockIcon" class="w-3.5 h-3.5 text-emerald-700"></i>
                     <span id="sheetStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
                     <span id="sheetStatusText" class="hidden md:inline">Admin: Google Sheet</span>
                     <span class="md:hidden">Admin</span>
                 </button>
-                <div class="flex items-center space-x-2.5 bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-full text-xs sm:text-sm shadow-2xs">
-                    <span class="relative flex h-2.5 w-2.5">
+                <div class="flex items-center space-x-1.5 sm:space-x-2.5 bg-emerald-50 border border-emerald-200 px-2.5 sm:px-3.5 py-1.5 min-h-[36px] rounded-full text-xs sm:text-sm shadow-2xs">
+                    <span class="relative flex h-2 w-2 sm:h-2.5 sm:w-2.5">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 sm:h-2.5 sm:w-2.5 bg-emerald-500"></span>
                     </span>
-                    <span class="text-slate-600">Kapasiti: <strong id="capacityCount" class="text-emerald-900 font-semibold">0</strong> / 150</span>
+                    <span class="text-slate-600"><span class="hidden xs:inline">Kapasiti: </span><strong id="capacityCount" class="text-emerald-900 font-semibold">0</strong>/150</span>
                 </div>
             </div>
         </div>
     </header>
 
     <!-- Kandungan Utama -->
-    <main class="relative z-10 flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <main class="relative z-10 flex-grow max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8">
         
         <!-- Kotak Notifikasi (Mesej Sistem) -->
-        <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+        <div id="toastContainer" class="fixed bottom-5 left-3.5 right-3.5 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none safe-bottom"></div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start">
             
             <!-- Bahagian Kiri: Borang Tempahan (5 Kolum pada skrin besar) -->
-            <section id="formSection" class="lg:col-span-5 bg-white/95 border border-emerald-200/80 rounded-2xl p-6 sm:p-8 shadow-xl shadow-emerald-900/5 backdrop-blur-sm transition-all">
-                <div class="mb-6 flex items-start justify-between gap-2">
+            <section id="formSection" class="lg:col-span-5 bg-white/95 border border-emerald-200/80 rounded-2xl p-5 sm:p-8 shadow-xl shadow-emerald-900/5 backdrop-blur-sm transition-all">
+                <div class="mb-5 sm:mb-6 flex items-start justify-between gap-2">
                     <div>
-                        <h2 id="formTitle" class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <h2 id="formTitle" class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
                             <i data-lucide="calendar-plus" class="w-5 h-5 text-emerald-600"></i>
                             <span>Borang Tempahan Masuk</span>
                         </h2>
-                        <p id="formSubtitle" class="text-sm text-slate-500 mt-1">Sila lengkapkan maklumat di bawah untuk menempah slot kemasukan anda.</p>
+                        <p id="formSubtitle" class="text-xs sm:text-sm text-slate-500 mt-1">Sila lengkapkan maklumat di bawah untuk menempah slot kemasukan anda.</p>
                     </div>
                     <span id="editBadge" class="hidden px-2.5 py-1 bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-xs font-semibold whitespace-nowrap">
                         Mod Edit
                     </span>
                 </div>
 
-                <form id="bookingForm" class="space-y-5" novalidate>
+                <form id="bookingForm" class="space-y-4 sm:space-y-5" novalidate>
                     <!-- Input Nama Penuh -->
                     <div>
                         <label for="nama" class="block text-sm font-medium text-slate-700 mb-1.5">
@@ -99,8 +127,8 @@
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600/70">
                                 <i data-lucide="user" class="w-4 h-4"></i>
                             </div>
-                            <input type="text" id="nama" name="nama" required placeholder="Contoh: Ahmad bin Abdullah"
-                                class="w-full pl-10 pr-4 py-2.5 bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 placeholder-slate-400 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
+                            <input type="text" id="nama" name="nama" autocomplete="name" required placeholder="Contoh: Ahmad bin Abdullah"
+                                class="w-full pl-10 pr-4 py-3 sm:py-2.5 min-h-[46px] bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 placeholder-slate-400 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
                         </div>
                         <p id="err-nama" class="hidden text-xs text-rose-500 mt-1">Sila masukkan nama penuh anda.</p>
                     </div>
@@ -114,8 +142,8 @@
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600/70">
                                 <i data-lucide="id-card" class="w-4 h-4"></i>
                             </div>
-                            <input type="text" id="noMatriks" name="noMatriks" required placeholder="Contoh: A123456"
-                                class="w-full pl-10 pr-4 py-2.5 bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 placeholder-slate-400 text-sm uppercase focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
+                            <input type="text" id="noMatriks" name="noMatriks" autocapitalize="characters" autocorrect="off" required placeholder="Contoh: A123456"
+                                class="w-full pl-10 pr-4 py-3 sm:py-2.5 min-h-[46px] bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 placeholder-slate-400 text-base sm:text-sm uppercase focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
                         </div>
                         <p id="err-noMatriks" class="hidden text-xs text-rose-500 mt-1">Sila masukkan nombor matriks yang sah.</p>
                     </div>
@@ -130,7 +158,7 @@
                                 <i data-lucide="building-2" class="w-4 h-4"></i>
                             </div>
                             <select id="fakulti" name="fakulti" required
-                                class="w-full pl-10 pr-10 py-2.5 bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all appearance-none">
+                                class="w-full pl-10 pr-10 py-3 sm:py-2.5 min-h-[46px] bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all appearance-none">
                                 <option value="" disabled selected class="text-slate-400">-- Pilih Fakulti Anda --</option>
                                 <option value="Fakulti Sains & Teknologi (FST)">Fakulti Sains & Teknologi (FST)</option>
                                 <option value="Fakulti Kejuruteraan & Alam Bina (FKAB)">Fakulti Kejuruteraan & Alam Bina (FKAB)</option>
@@ -157,24 +185,24 @@
                                 <i data-lucide="calendar" class="w-4 h-4"></i>
                             </div>
                             <input type="date" id="tarikh" name="tarikh" required
-                                class="w-full pl-10 pr-4 py-2.5 bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all [color-scheme:light]">
+                                class="w-full pl-10 pr-4 py-3 sm:py-2.5 min-h-[46px] bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all [color-scheme:light]">
                         </div>
                         <p id="err-tarikh" class="hidden text-xs text-rose-500 mt-1">Sila pilih tarikh kehadiran.</p>
                     </div>
 
                     <!-- Masa Masuk & Masa Keluar (Grid 2 Kolum) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-2 gap-3 sm:gap-4">
                         <!-- Masa Masuk -->
                         <div>
                             <label for="masaMasuk" class="block text-sm font-medium text-slate-700 mb-1.5">
                                 Masa Masuk <span class="text-rose-500">*</span>
                             </label>
                             <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600/70">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-emerald-600/70">
                                     <i data-lucide="clock" class="w-4 h-4"></i>
                                 </div>
                                 <input type="time" id="masaMasuk" name="masaMasuk" required
-                                    class="w-full pl-10 pr-3 py-2.5 bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all [color-scheme:light]">
+                                    class="w-full pl-9 pr-2.5 py-3 sm:py-2.5 min-h-[46px] bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all [color-scheme:light]">
                             </div>
                             <p id="err-masaMasuk" class="hidden text-xs text-rose-500 mt-1">Sila pilih masa masuk.</p>
                         </div>
@@ -185,11 +213,11 @@
                                 Masa Keluar <span class="text-rose-500">*</span>
                             </label>
                             <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600/70">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-emerald-600/70">
                                     <i data-lucide="clock-4" class="w-4 h-4"></i>
                                 </div>
                                 <input type="time" id="masaKeluar" name="masaKeluar" required
-                                    class="w-full pl-10 pr-3 py-2.5 bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all [color-scheme:light]">
+                                    class="w-full pl-9 pr-2.5 py-3 sm:py-2.5 min-h-[46px] bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all [color-scheme:light]">
                             </div>
                             <p id="err-masaKeluar" class="hidden text-xs text-rose-500 mt-1">Masa keluar mesti selepas masa masuk.</p>
                         </div>
@@ -198,12 +226,12 @@
                     <!-- Butang Hantar & Batal Edit -->
                     <div class="pt-2 flex flex-col sm:flex-row gap-3">
                         <button type="submit" id="submitBtn"
-                            class="flex-1 py-3 px-5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] text-white font-semibold rounded-xl shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            class="flex-1 py-3.5 sm:py-3 px-5 min-h-[48px] bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.98] text-white font-semibold rounded-xl shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
                             <i data-lucide="check-circle-2" class="w-5 h-5"></i>
                             <span id="submitBtnText">Sahkan Tempahan</span>
                         </button>
                         <button type="button" id="cancelEditBtn" onclick="cancelEdit()"
-                            class="hidden py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl border border-slate-300 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                            class="hidden py-3.5 sm:py-3 px-4 min-h-[48px] bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 font-semibold rounded-xl border border-slate-300 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
                             <i data-lucide="x" class="w-4 h-4"></i>
                             <span>Batal</span>
                         </button>
@@ -212,17 +240,17 @@
             </section>
 
             <!-- Bahagian Kanan: Senarai Tempahan & Pas Masuk (7 Kolum pada skrin besar) -->
-            <section class="lg:col-span-7 space-y-6">
+            <section class="lg:col-span-7 space-y-5 sm:space-y-6">
                 
                 <!-- Kad Maklumat Waktu Operasi -->
-                <div class="bg-gradient-to-r from-emerald-100/80 to-teal-50 border border-emerald-200 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
-                    <div class="flex items-center gap-3.5">
-                        <div class="p-3 bg-white border border-emerald-200 rounded-xl text-emerald-600 shadow-2xs">
-                            <i data-lucide="info" class="w-6 h-6"></i>
+                <div class="bg-gradient-to-r from-emerald-100/80 to-teal-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 sm:gap-4 shadow-xs">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 sm:p-3 bg-white border border-emerald-200 rounded-xl text-emerald-600 shadow-2xs shrink-0">
+                            <i data-lucide="info" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                         </div>
                         <div>
                             <h3 class="text-sm font-semibold text-emerald-950">Waktu Operasi Perpustakaan</h3>
-                            <p class="text-xs text-emerald-800/80 mt-0.5">Isnin - Jumaat: 8:00 PG – 10:00 MLM | Sabtu & Ahad: 9:00 PG – 5:00 PTG</p>
+                            <p class="text-xs text-emerald-800/80 mt-0.5 leading-relaxed">Isnin - Jumaat: 8:00 PG – 10:00 MLM | Sabtu & Ahad: 9:00 PG – 5:00 PTG</p>
                         </div>
                     </div>
                     <span class="px-3 py-1 bg-white text-emerald-700 border border-emerald-300 rounded-lg text-xs font-semibold whitespace-nowrap shadow-2xs">
@@ -231,34 +259,34 @@
                 </div>
 
                 <!-- Kalendar Semakan Slot (Elak Pertindihan) -->
-                <div class="bg-white/95 border border-emerald-200/80 rounded-2xl p-6 sm:p-8 shadow-xl shadow-emerald-900/5 backdrop-blur-sm">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                <div class="bg-white/95 border border-emerald-200/80 rounded-2xl p-4 sm:p-8 shadow-xl shadow-emerald-900/5 backdrop-blur-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4 mb-4 sm:mb-5">
                         <div>
-                            <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
                                 <i data-lucide="calendar-days" class="w-5 h-5 text-emerald-600"></i>
                                 Kalendar Semakan Slot
                             </h2>
-                            <p class="text-sm text-slate-500 mt-1">Klik pada mana-mana tarikh untuk menyemak slot masa yang telah ditempah.</p>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">Ketik pada mana-mana tarikh untuk menyemak slot masa yang telah ditempah.</p>
                         </div>
 
                         <!-- Kawalan Navigasi Bulan -->
-                        <div class="flex items-center gap-2 self-start sm:self-auto bg-emerald-50 border border-emerald-200 p-1 rounded-xl">
+                        <div class="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto bg-emerald-50 border border-emerald-200 p-1 rounded-xl">
                             <button type="button" onclick="changeMonth(-1)" title="Bulan Sebelumnya"
-                                class="p-1.5 hover:bg-white text-emerald-700 rounded-lg transition-colors cursor-pointer">
+                                class="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center active:scale-95 hover:bg-white text-emerald-700 rounded-lg transition-all cursor-pointer">
                                 <i data-lucide="chevron-left" class="w-4 h-4"></i>
                             </button>
                             <span id="calendarMonthLabel" class="text-xs sm:text-sm font-bold text-emerald-900 min-w-[125px] text-center">
                                 November 2026
                             </span>
                             <button type="button" onclick="changeMonth(1)" title="Bulan Seterusnya"
-                                class="p-1.5 hover:bg-white text-emerald-700 rounded-lg transition-colors cursor-pointer">
+                                class="p-2 min-w-[38px] min-h-[38px] flex items-center justify-center active:scale-95 hover:bg-white text-emerald-700 rounded-lg transition-all cursor-pointer">
                                 <i data-lucide="chevron-right" class="w-4 h-4"></i>
                             </button>
                         </div>
                     </div>
 
                     <!-- Petunjuk Warna Kalendar -->
-                    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600 mb-3">
+                    <div class="flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-slate-600 mb-3">
                         <span class="flex items-center gap-1.5">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Tarikh Dipilih
                         </span>
@@ -271,7 +299,7 @@
                     </div>
 
                     <!-- Grid Hari dalam Minggu -->
-                    <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-emerald-800 mb-1.5">
+                    <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-xs font-semibold text-emerald-800 mb-1.5">
                         <div class="py-1">Isn</div>
                         <div class="py-1">Sel</div>
                         <div class="py-1">Rab</div>
@@ -282,16 +310,16 @@
                     </div>
 
                     <!-- Grid Tarikh Kalendar -->
-                    <div id="calendarGrid" class="grid grid-cols-7 gap-1.5">
+                    <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-1.5">
                         <!-- Dijana oleh JavaScript -->
                     </div>
 
                     <!-- Paparan Slot Ditempah pada Tarikh Dipilih -->
-                    <div class="mt-5 pt-4 border-t border-emerald-100">
+                    <div class="mt-4 sm:mt-5 pt-4 border-t border-emerald-100">
                         <div class="flex items-center justify-between mb-2.5">
                             <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
                                 <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-                                Slot Ditempah Pada: <span id="selectedDateLabel" class="text-slate-800 underline decoration-emerald-400"></span>
+                                Slot Pada: <span id="selectedDateLabel" class="text-slate-800 underline decoration-emerald-400"></span>
                             </h3>
                             <span id="dateSlotCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 Slot</span>
                         </div>
@@ -302,36 +330,36 @@
                 </div>
 
                 <!-- Kontena Senarai Rekod Tempahan -->
-                <div class="bg-white/95 border border-emerald-200/80 rounded-2xl p-6 sm:p-8 shadow-xl shadow-emerald-900/5 backdrop-blur-sm">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="bg-white/95 border border-emerald-200/80 rounded-2xl p-4 sm:p-8 shadow-xl shadow-emerald-900/5 backdrop-blur-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4 mb-5 sm:mb-6">
                         <div>
-                            <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
                                 <i data-lucide="clipboard-list" class="w-5 h-5 text-emerald-600"></i>
                                 Senarai Tempahan Aktif
                             </h2>
-                            <p class="text-sm text-slate-500 mt-1">Rekod tempahan kemasukan pelajar ke perpustakaan.</p>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">Rekod tempahan kemasukan pelajar ke perpustakaan.</p>
                         </div>
 
                         <div class="flex items-center gap-2 w-full sm:w-auto">
                             <!-- Butang Muat Semula dari Google Sheet -->
                             <button type="button" id="syncBtn" onclick="handlePublicSyncClick()" title="Muat Turun Data Terkini dari Google Sheet"
-                                class="p-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl transition-colors cursor-pointer shrink-0">
+                                class="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center active:scale-95 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl transition-all cursor-pointer shrink-0">
                                 <i data-lucide="refresh-cw" id="syncIcon" class="w-4 h-4"></i>
                             </button>
 
                             <!-- Carian Pantas -->
                             <div class="relative w-full sm:w-64">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-emerald-600/70">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600/70">
                                     <i data-lucide="search" class="w-4 h-4"></i>
                                 </div>
-                                <input type="text" id="searchInput" placeholder="Cari nama atau no. matriks..."
-                                    class="w-full pl-9 pr-4 py-2 bg-emerald-50/40 border border-emerald-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+                                <input type="search" id="searchInput" placeholder="Cari nama atau no. matriks..."
+                                    class="w-full pl-10 pr-4 py-2.5 min-h-[44px] bg-emerald-50/40 border border-emerald-200 rounded-xl text-base sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
                             </div>
                         </div>
                     </div>
 
                     <!-- Senarai Rekod Tempahan (Dijana oleh JS) -->
-                    <div id="bookingList" class="space-y-4">
+                    <div id="bookingList" class="space-y-3.5 sm:space-y-4">
                         <!-- Kad tempahan akan dipaparkan di sini -->
                     </div>
 
@@ -349,30 +377,31 @@
     </main>
 
     <!-- Modal Pas Masuk Digital -->
-    <div id="ticketModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs">
-        <div class="bg-white border border-emerald-200 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
-            <div class="flex items-center justify-between border-b border-emerald-100 pb-4">
+    <div id="ticketModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/45 backdrop-blur-xs">
+        <div class="bg-white border-t sm:border border-emerald-200 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl transform transition-all safe-bottom">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+            <div class="flex items-center justify-between border-b border-emerald-100 pb-3.5 sm:pb-4">
                 <div class="flex items-center gap-2">
                     <span class="p-1.5 bg-emerald-100 text-emerald-700 rounded-lg">
                         <i data-lucide="ticket" class="w-5 h-5"></i>
                     </span>
                     <h3 class="text-lg font-bold text-slate-800">Pas Masuk Digital</h3>
                 </div>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-emerald-50 transition-colors cursor-pointer">
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-2 rounded-lg hover:bg-emerald-50 transition-colors cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <div id="modalContent" class="py-5 space-y-4">
+            <div id="modalContent" class="py-4 sm:py-5 space-y-4">
                 <!-- Kandungan pas masuk diisi secara dinamik -->
             </div>
 
             <div class="flex gap-3 pt-2">
-                <button onclick="copyTicketDetails()" class="flex-1 py-2.5 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                <button onclick="copyTicketDetails()" class="flex-1 py-3 sm:py-2.5 px-4 min-h-[46px] active:scale-[0.98] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-sm font-semibold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer">
                     <i data-lucide="copy" class="w-4 h-4"></i>
                     Salin Maklumat
                 </button>
-                <button onclick="closeModal()" class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer">
+                <button onclick="closeModal()" class="flex-1 py-3 sm:py-2.5 px-4 min-h-[46px] active:scale-[0.98] bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-xl shadow-xs transition-all cursor-pointer">
                     Selesai
                 </button>
             </div>
@@ -624,7 +653,7 @@ function formatSheetTime(val) {
     </div>
 
     <!-- Pengaki (Footer) -->
-    <footer class="relative z-10 border-t border-emerald-200/70 bg-white/80 py-5 mt-12">
+    <footer class="relative z-10 border-t border-emerald-200/70 bg-white/80 pt-5 mt-10 sm:mt-12 safe-bottom">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
             <p>&copy; 2026 Perpustakaan Universiti. Hak Cipta Terpelihara.</p>
             <p class="text-emerald-700 font-medium">Sistem Tempahan Kemasukan Pintar</p>
@@ -1130,7 +1159,7 @@ function formatSheetTime(val) {
             // Petak kosong sebelum 1 haribulan
             for (let i = 0; i < startOffset; i++) {
                 const emptyCell = document.createElement('div');
-                emptyCell.className = 'h-10 sm:h-11 rounded-xl bg-slate-50/50';
+                emptyCell.className = 'h-11 sm:h-11 rounded-xl bg-slate-50/50';
                 calendarGrid.appendChild(emptyCell);
             }
 
@@ -1149,7 +1178,7 @@ function formatSheetTime(val) {
                 btn.type = 'button';
                 btn.onclick = () => selectCalendarDate(dateStr);
 
-                let baseStyle = 'relative h-10 sm:h-11 rounded-xl text-xs sm:text-sm font-medium flex flex-col items-center justify-center transition-all cursor-pointer border ';
+                let baseStyle = 'relative h-11 sm:h-11 rounded-xl text-xs sm:text-sm font-medium flex flex-col items-center justify-center active:scale-95 transition-all cursor-pointer border ';
                 if (isSelected) {
                     baseStyle += 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-600/25 font-bold';
                 } else if (dayBookings.length > 0) {
@@ -1327,20 +1356,20 @@ function formatSheetTime(val) {
                             </div>
                         </div>
 
-                        <div class="flex sm:flex-col items-center sm:items-end justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-emerald-200/60">
+                        <div class="flex sm:flex-col items-center sm:items-end justify-end gap-2 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-emerald-200/60">
                             <button onclick="openTicketModal('${booking.id}')" 
-                                class="flex-1 sm:flex-none w-full sm:w-28 px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-medium shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                                class="flex-1 sm:flex-none w-full sm:w-28 px-3 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 active:scale-95 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl sm:rounded-lg text-xs font-medium shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer">
                                 <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
                                 Pas Masuk
                             </button>
                             <div class="flex items-center gap-1.5 w-full sm:w-28">
                                 <button onclick="editBooking('${booking.id}')" title="Edit Tempahan"
-                                    class="flex-1 px-2.5 py-2 bg-white hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-300 hover:border-amber-500 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-1 cursor-pointer">
+                                    class="flex-1 px-2.5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 active:scale-95 bg-white hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-300 hover:border-amber-500 rounded-xl sm:rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-1 cursor-pointer">
                                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                     <span>Edit</span>
                                 </button>
                                 <button onclick="deleteBooking('${booking.id}')" title="Batalkan Tempahan"
-                                    class="px-2.5 py-2 bg-white hover:bg-rose-500 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-500 rounded-lg text-xs font-medium transition-all flex items-center justify-center cursor-pointer">
+                                    class="px-3 sm:px-2.5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 active:scale-95 bg-white hover:bg-rose-500 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-500 rounded-xl sm:rounded-lg text-xs font-medium transition-all flex items-center justify-center cursor-pointer">
                                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
