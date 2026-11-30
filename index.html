@@ -48,11 +48,12 @@
 
             <!-- Penunjuk Status Kapasiti Semasa -->
             <div class="flex items-center space-x-2 sm:space-x-3">
-                <button type="button" onclick="openSheetSettingsModal()" id="sheetStatusBtn"
+                <button type="button" onclick="openAdminGateModal()" id="sheetStatusBtn" title="Tetapan Pangkalan Data (Admin Sahaja)"
                     class="flex items-center gap-1.5 bg-white hover:bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 shadow-2xs transition-colors cursor-pointer">
+                    <i data-lucide="lock" id="sheetLockIcon" class="w-3.5 h-3.5 text-emerald-700"></i>
                     <span id="sheetStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span id="sheetStatusText" class="hidden md:inline">Google Sheet: Belum Disambung</span>
-                    <span class="md:hidden">Sheet</span>
+                    <span id="sheetStatusText" class="hidden md:inline">Admin: Google Sheet</span>
+                    <span class="md:hidden">Admin</span>
                 </button>
                 <div class="flex items-center space-x-2.5 bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-full text-xs sm:text-sm shadow-2xs">
                     <span class="relative flex h-2.5 w-2.5">
@@ -313,7 +314,7 @@
 
                         <div class="flex items-center gap-2 w-full sm:w-auto">
                             <!-- Butang Muat Semula dari Google Sheet -->
-                            <button type="button" id="syncBtn" onclick="syncFromGoogleSheet()" title="Muat Turun Data Terkini dari Google Sheet"
+                            <button type="button" id="syncBtn" onclick="handlePublicSyncClick()" title="Muat Turun Data Terkini dari Google Sheet"
                                 class="p-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl transition-colors cursor-pointer shrink-0">
                                 <i data-lucide="refresh-cw" id="syncIcon" class="w-4 h-4"></i>
                             </button>
@@ -324,36 +325,35 @@
                                     <i data-lucide="search" class="w-4 h-4"></i>
                                 </div>
                                 <input type="text" id="searchInput" placeholder="Cari nama atau no. matriks..."
-                                    class="w-full pl-9 pr-3 py-2 bg-emerald-50/50 border border-emerald-200 rounded-xl text-slate-800 placeholder-slate-400 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+                                    class="w-full pl-9 pr-4 py-2 bg-emerald-50/40 border border-emerald-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
                             </div>
                         </div>
                     </div>
 
-                    <!-- Senarai Kad Tempahan -->
+                    <!-- Senarai Rekod Tempahan (Dijana oleh JS) -->
                     <div id="bookingList" class="space-y-4">
-                        <!-- Kandungan dijana secara dinamik melalui JavaScript -->
+                        <!-- Kad tempahan akan dipaparkan di sini -->
                     </div>
 
-                    <!-- Keadaan Kosong (Jika tiada tempahan) -->
-                    <div id="emptyState" class="hidden text-center py-12 px-4 border-2 border-dashed border-emerald-200 bg-emerald-50/30 rounded-2xl">
-                        <div class="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-3 text-emerald-600">
-                            <i data-lucide="inbox" class="w-7 h-7"></i>
+                    <!-- Keadaan Kosong (Jika tiada rekod) -->
+                    <div id="emptyState" class="hidden text-center py-12 px-4 border-2 border-dashed border-emerald-200 rounded-2xl bg-emerald-50/30">
+                        <div class="inline-flex p-4 bg-emerald-100/80 rounded-full text-emerald-600 mb-3">
+                            <i data-lucide="inbox" class="w-8 h-8"></i>
                         </div>
-                        <h3 class="text-base font-semibold text-slate-800">Tiada Rekod Tempahan</h3>
-                        <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">Belum ada tempahan kemasukan dibuat. Isi borang di sebelah untuk mula menempah slot anda.</p>
+                        <h3 class="text-base font-semibold text-slate-700">Tiada Rekod Tempahan</h3>
+                        <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">Belum ada tempahan kemasukan dibuat atau tiada rekod yang sepadan dengan carian anda.</p>
                     </div>
                 </div>
-
             </section>
         </div>
     </main>
 
-    <!-- Modal Pas Masuk Digital (QR / Ringkasan Tiket) -->
-    <div id="ticketModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+    <!-- Modal Pas Masuk Digital -->
+    <div id="ticketModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs">
         <div class="bg-white border border-emerald-200 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
             <div class="flex items-center justify-between border-b border-emerald-100 pb-4">
                 <div class="flex items-center gap-2">
-                    <span class="p-1.5 bg-emerald-100 text-emerald-600 rounded-lg">
+                    <span class="p-1.5 bg-emerald-100 text-emerald-700 rounded-lg">
                         <i data-lucide="ticket" class="w-5 h-5"></i>
                     </span>
                     <h3 class="text-lg font-bold text-slate-800">Pas Masuk Digital</h3>
@@ -364,22 +364,64 @@
             </div>
 
             <div id="modalContent" class="py-5 space-y-4">
-                <!-- Kandungan tiket diisi secara dinamik -->
+                <!-- Kandungan pas masuk diisi secara dinamik -->
             </div>
 
-            <div class="flex gap-3 pt-2 border-t border-emerald-100">
-                <button onclick="copyTicketDetails()" class="flex-1 py-2.5 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-sm font-medium rounded-xl border border-emerald-200 transition-colors flex items-center justify-center gap-2 cursor-pointer">
+            <div class="flex gap-3 pt-2">
+                <button onclick="copyTicketDetails()" class="flex-1 py-2.5 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer">
                     <i data-lucide="copy" class="w-4 h-4"></i>
                     Salin Maklumat
                 </button>
-                <button onclick="closeModal()" class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded-xl shadow-sm transition-colors cursor-pointer">
-                    Tutup
+                <button onclick="closeModal()" class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer">
+                    Selesai
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Modal Tetapan Google Sheets & Kod Apps Script -->
+    <!-- Modal Pengesahan PIN Admin (Kunci Tetapan Google Sheet) -->
+    <div id="adminPinModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white border border-emerald-200 rounded-2xl max-w-sm w-full p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center justify-between border-b border-emerald-100 pb-3.5">
+                <div class="flex items-center gap-2">
+                    <span class="p-2 bg-emerald-100 text-emerald-700 rounded-xl">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">Akses Admin Sahaja</h3>
+                        <p class="text-[11px] text-slate-500">Tetapan Google Sheet dilindungi kata laluan.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAdminPinModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-emerald-50 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="adminPinForm" onsubmit="verifyAdminPin(event)" class="py-4 space-y-4">
+                <div>
+                    <label for="adminPinInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Masukkan PIN Admin
+                    </label>
+                    <input type="password" id="adminPinInput" inputmode="numeric" maxlength="12" required placeholder="••••••"
+                        class="w-full px-3.5 py-2.5 bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 text-center tracking-[0.35em] font-mono text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <p id="adminPinError" class="hidden text-xs text-rose-500 mt-1.5 font-medium">PIN Admin tidak sah. Sila cuba lagi.</p>
+                    <p class="text-[11px] text-slate-400 mt-2">PIN lalai sistem: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600 font-semibold">123456</code> (boleh ditukar di dalam tetapan selepas log masuk).</p>
+                </div>
+
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeAdminPinModal()" class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+                        Buka Tetapan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tetapan Google Sheets & Kod Apps Script (Admin Sahaja) -->
     <div id="sheetSettingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
         <div class="bg-white border border-emerald-200 rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-emerald-100 pb-4">
@@ -388,8 +430,11 @@
                         <i data-lucide="sheet" class="w-5 h-5"></i>
                     </span>
                     <div>
-                        <h3 class="text-lg font-bold text-slate-800">Sambungan Pangkalan Data Google Sheet</h3>
-                        <p class="text-xs text-slate-500">Simpan, edit & padam rekod tempahan terus ke Google Sheet anda secara automatik.</p>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-lg font-bold text-slate-800">Tetapan Google Sheet (Admin)</h3>
+                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md text-[10px] font-bold uppercase">Mod Admin Aktif</span>
+                        </div>
+                        <p class="text-xs text-slate-500">Hanya Admin boleh melihat, menyunting pautan Google Sheet atau menukar PIN keselamatan.</p>
                     </div>
                 </div>
                 <button onclick="closeSheetSettingsModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-emerald-50 transition-colors cursor-pointer">
@@ -401,18 +446,22 @@
                 <!-- Input URL Web App -->
                 <div>
                     <label for="googleScriptUrlInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        URL Web App Google Apps Script
+                        URL Web App Google Apps Script (Sulit - Admin Sahaja)
                     </label>
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="url" id="googleScriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                        <input type="password" id="googleScriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
                             class="flex-1 px-3.5 py-2.5 bg-emerald-50/40 border border-emerald-200 rounded-xl text-slate-800 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button type="button" onclick="toggleScriptUrlVisibility()" title="Tunjuk / Sembunyi Pautan"
+                            class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl border border-slate-200 text-xs font-medium flex items-center justify-center gap-1 cursor-pointer">
+                            <i data-lucide="eye" id="urlEyeIcon" class="w-4 h-4"></i>
+                        </button>
                         <button type="button" onclick="saveGoogleScriptUrl()"
                             class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer whitespace-nowrap">
                             Simpan & Sambung
                         </button>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
-                        <p class="text-xs text-slate-500">Pastikan URL berakhir dengan <code class="bg-slate-100 px-1 rounded text-slate-700">/exec</code>.</p>
+                        <p class="text-xs text-slate-500">Pautan disembunyikan secara lalai demi keselamatan. Pastikan berakhir dengan <code class="bg-slate-100 px-1 rounded text-slate-700">/exec</code>.</p>
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" onclick="testGoogleSheetConnection()"
                                 class="text-xs font-semibold text-sky-700 hover:text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer">
@@ -433,6 +482,25 @@
                     </div>
                     <!-- Kotak Diagnostik Sambungan -->
                     <div id="sheetDiagBox" class="hidden mt-2.5 p-2.5 rounded-xl text-xs border"></div>
+                </div>
+
+                <!-- Tetapan Tukar PIN Admin -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            Tukar PIN Keselamatan Admin
+                        </h4>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Tetapkan PIN baharu (minimum 4 aksara) supaya hanya staf perpustakaan boleh membuka tetapan ini.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="password" id="newAdminPinInput" maxlength="12" placeholder="PIN Baharu"
+                            class="w-32 px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button type="button" onclick="updateAdminPin()"
+                            class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap">
+                            Tukar PIN
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Panduan Pemasangan -->
@@ -543,7 +611,11 @@ function formatSheetTime(val) {
                 </div>
             </div>
 
-            <div class="flex justify-end gap-2 pt-3 border-t border-emerald-100">
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-emerald-100">
+                <button type="button" onclick="lockAdminSession()" class="px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    Kunci Semula Sesi Admin
+                </button>
                 <button type="button" onclick="closeSheetSettingsModal()" class="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition-colors cursor-pointer">
                     Tutup
                 </button>
@@ -591,6 +663,8 @@ function formatSheetTime(val) {
         // Muat turun data dari localStorage atau guna data contoh
         let bookings = JSON.parse(localStorage.getItem('library_bookings')) || defaultBookings;
         let googleScriptUrl = localStorage.getItem('library_google_script_url') || '';
+        let adminPinCode = localStorage.getItem('library_admin_pin') || '123456';
+        let isAdminUnlocked = false;
         let currentModalBooking = null;
         let editingId = null;
 
@@ -622,9 +696,13 @@ function formatSheetTime(val) {
         function updateSheetStatusUI(state = null) {
             const dot = document.getElementById('sheetStatusDot');
             const text = document.getElementById('sheetStatusText');
+            const lockIcon = document.getElementById('sheetLockIcon');
+            if (lockIcon) {
+                lockIcon.setAttribute('data-lucide', isAdminUnlocked ? 'unlock' : 'lock');
+            }
             if (!googleScriptUrl) {
                 dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-                text.textContent = 'Google Sheet: Belum Disambung';
+                text.textContent = isAdminUnlocked ? 'Admin: Sheet Belum Disambung' : 'Admin: Google Sheet';
             } else if (state === 'syncing') {
                 dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
                 text.textContent = 'Google Sheet: Menyegerak...';
@@ -633,13 +711,102 @@ function formatSheetTime(val) {
                 text.textContent = 'Google Sheet: Ralat Sambungan';
             } else {
                 dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                text.textContent = 'Google Sheet: Disambung';
+                text.textContent = isAdminUnlocked ? 'Admin: Sheet Disambung' : 'Google Sheet: Aktif';
+            }
+            lucide.createIcons();
+        }
+
+        // Kawalan Pintu Masuk Admin (Minta PIN sebelum buka tetapan Google Sheet)
+        function openAdminGateModal() {
+            if (isAdminUnlocked) {
+                openSheetSettingsModal();
+                return;
+            }
+            const pinModal = document.getElementById('adminPinModal');
+            const pinInput = document.getElementById('adminPinInput');
+            const pinErr = document.getElementById('adminPinError');
+            pinInput.value = '';
+            pinErr.classList.add('hidden');
+            pinModal.classList.remove('hidden');
+            pinModal.classList.add('flex');
+            setTimeout(() => pinInput.focus(), 100);
+            lucide.createIcons();
+        }
+
+        function closeAdminPinModal() {
+            const pinModal = document.getElementById('adminPinModal');
+            pinModal.classList.add('hidden');
+            pinModal.classList.remove('flex');
+        }
+
+        function verifyAdminPin(e) {
+            e.preventDefault();
+            const enteredPin = document.getElementById('adminPinInput').value.trim();
+            const pinErr = document.getElementById('adminPinError');
+            if (enteredPin === adminPinCode) {
+                isAdminUnlocked = true;
+                closeAdminPinModal();
+                updateSheetStatusUI();
+                openSheetSettingsModal();
+                showToast('Akses Admin disahkan.');
+            } else {
+                pinErr.classList.remove('hidden');
+                document.getElementById('adminPinInput').value = '';
+                document.getElementById('adminPinInput').focus();
             }
         }
 
-        // Buka & Tutup Modal Tetapan Google Sheet
+        function updateAdminPin() {
+            if (!isAdminUnlocked) return;
+            const newPin = document.getElementById('newAdminPinInput').value.trim();
+            if (newPin.length < 4) {
+                setSheetDiagMessage('PIN Admin baharu mestilah sekurang-kurangnya 4 aksara.', 'error');
+                return;
+            }
+            adminPinCode = newPin;
+            localStorage.setItem('library_admin_pin', adminPinCode);
+            document.getElementById('newAdminPinInput').value = '';
+            setSheetDiagMessage('PIN Admin berjaya dikemaskini!', 'success');
+            showToast('PIN keselamatan Admin telah ditukar.');
+        }
+
+        function lockAdminSession() {
+            isAdminUnlocked = false;
+            closeSheetSettingsModal();
+            updateSheetStatusUI();
+            showToast('Sesi Admin telah dikunci semula.');
+        }
+
+        function toggleScriptUrlVisibility() {
+            const input = document.getElementById('googleScriptUrlInput');
+            const icon = document.getElementById('urlEyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function handlePublicSyncClick() {
+            if (!googleScriptUrl) {
+                showToast('Pangkalan data Google Sheet belum dikonfigurasi oleh Admin.', 'error');
+                return;
+            }
+            syncFromGoogleSheet(false);
+        }
+
+        // Buka & Tutup Modal Tetapan Google Sheet (Hanya jika Admin sudah disahkan)
         function openSheetSettingsModal() {
-            document.getElementById('googleScriptUrlInput').value = googleScriptUrl;
+            if (!isAdminUnlocked) {
+                openAdminGateModal();
+                return;
+            }
+            const urlInput = document.getElementById('googleScriptUrlInput');
+            urlInput.type = 'password';
+            urlInput.value = googleScriptUrl;
             const modal = document.getElementById('sheetSettingsModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -654,6 +821,7 @@ function formatSheetTime(val) {
 
         // Simpan URL Google Apps Script
         async function saveGoogleScriptUrl() {
+            if (!isAdminUnlocked) return;
             const url = document.getElementById('googleScriptUrlInput').value.trim();
             if (url && !url.includes('/exec')) {
                 showToast('Sila pastikan URL Web App berakhir dengan /exec (bukan /dev).', 'error');
@@ -686,6 +854,7 @@ function formatSheetTime(val) {
 
         // Buka URL Web App di tab baharu untuk pengesahan terus pelayar
         function openUrlInNewTab() {
+            if (!isAdminUnlocked) return;
             const url = (document.getElementById('googleScriptUrlInput').value || googleScriptUrl).trim();
             if (!url) {
                 setSheetDiagMessage('Sila masukkan URL Web App terlebih dahulu.', 'error');
@@ -725,13 +894,11 @@ function formatSheetTime(val) {
                 const urlObj = buildSheetUrl(url, paramsObj);
                 const finalUrl = urlObj.toString();
 
-                // Kaedah 1: Image Beacon (tidak tertakluk kepada sekatan CORS/CORB script)
                 const img = new Image();
                 img.onload = () => resolve(true);
-                img.onerror = () => resolve(true); // Google Apps Script memulangkan JSON (bukan imej), jadi onerror bermaksud pelayan SUDAH menerima & memproses permintaan!
+                img.onerror = () => resolve(true);
                 img.src = finalUrl;
 
-                // Kaedah 2: Fetch no-cors sebagai sokongan tambahan
                 fetch(finalUrl, {
                     method: 'GET',
                     mode: 'no-cors',
@@ -777,6 +944,7 @@ function formatSheetTime(val) {
 
         // Uji sambungan terus ke Google Sheet
         async function testGoogleSheetConnection() {
+            if (!isAdminUnlocked) return;
             const inputUrl = document.getElementById('googleScriptUrlInput').value.trim();
             if (!inputUrl || !inputUrl.includes('/exec')) {
                 setSheetDiagMessage('Sila masukkan URL Web App yang sah dan berakhir dengan <strong>/exec</strong>.', 'error');
@@ -797,13 +965,13 @@ function formatSheetTime(val) {
                     return;
                 }
             } catch (err) {
-                // Teruskan ke semakan beacon & panduan pengesahan
+                // Teruskan ke semakan beacon
             }
 
             await fireReliableGetRequest(googleScriptUrl, { action: 'ping' });
             updateSheetStatusUI('connected');
             setSheetDiagMessage(
-                `Permintaan telah dihantar ke Google Script anda. <strong>Penting:</strong> Klik butang <strong>"Buka URL Terus"</strong> di atas untuk pastikan pelayar memaparkan <code>{"status":"success"}</code> (bukan halaman log masuk Google). Selepas itu, klik <strong>"Muat Naik Semua Rekod ke Sheet"</strong>.`,
+                `Permintaan telah dihantar ke Google Script anda. Klik butang <strong>"Buka URL Terus"</strong> di atas untuk pastikan pelayar memaparkan <code>{"status":"success"}</code>, kemudian klik <strong>"Muat Naik Semua Rekod ke Sheet"</strong>.`,
                 'success'
             );
         }
@@ -827,7 +995,7 @@ function formatSheetTime(val) {
                     return true;
                 }
             } catch (err) {
-                // Gunakan Image Beacon supaya permintaan tetap sampai ke Google Apps Script walaupun dalam sandbox iframe
+                // Gunakan Image Beacon supaya permintaan tetap sampai ke Google Apps Script
             }
 
             await fireReliableGetRequest(googleScriptUrl, params);
@@ -835,81 +1003,9 @@ function formatSheetTime(val) {
             return true;
         }
 
-        // Uji sambungan terus ke Google Sheet
-        async function testGoogleSheetConnection() {
-            const inputUrl = document.getElementById('googleScriptUrlInput').value.trim();
-            if (!inputUrl || !inputUrl.includes('/exec')) {
-                setSheetDiagMessage('Sila masukkan URL Web App yang sah dan berakhir dengan <strong>/exec</strong>.', 'error');
-                return;
-            }
-            googleScriptUrl = inputUrl;
-            localStorage.setItem('library_google_script_url', googleScriptUrl);
-            setSheetDiagMessage('Sedang menguji sambungan ke Google Sheet...', 'info');
-
-            try {
-                const res = await callGoogleSheetJsonp(googleScriptUrl, { action: 'ping' });
-                if (res && res.status === 'success') {
-                    updateSheetStatusUI('connected');
-                    setSheetDiagMessage(
-                        `Berjaya disambung ke helaian <strong>"${res.sheetName}"</strong> (Jumlah baris semasa: ${res.rows}). Klik <strong>"Muat Naik Semua Rekod ke Sheet"</strong> jika jadual masih kosong.`,
-                        'success'
-                    );
-                } else {
-                    throw new Error('INVALID_RESPONSE');
-                }
-            } catch (err) {
-                try {
-                    await sendNoCorsBeacon(googleScriptUrl, { action: 'ping' });
-                    updateSheetStatusUI('connected');
-                    setSheetDiagMessage(
-                        `Isyarat berjaya dihantar ke URL Google Sheet anda (mod keselamatan pratonton aktif). Klik <strong>"Muat Naik Semua Rekod ke Sheet"</strong> sekarang untuk menghantar baris data, atau klik <strong>"Buka URL Terus"</strong> untuk menyemak status skrip.`,
-                        'success'
-                    );
-                } catch (netErr) {
-                    updateSheetStatusUI('error');
-                    setSheetDiagMessage(
-                        `<strong>Sambungan Gagal:</strong> Rangkaian atau pelayar menyekat capaian ke Google Script. Pastikan sambungan internet aktif dan URL <code>/exec</code> disalin dengan betul.`,
-                        'error'
-                    );
-                }
-            }
-        }
-
-        // Hantar perubahan (create / update / delete) ke Google Sheet secara terus
-        async function pushToGoogleSheet(payload) {
-            if (!googleScriptUrl) return false;
-            updateSheetStatusUI('syncing');
-            const params = { action: payload.action };
-            if (payload.id) params.id = payload.id;
-            if (payload.booking) {
-                Object.entries(payload.booking).forEach(([key, val]) => {
-                    params[key] = val ?? '';
-                });
-            }
-
-            try {
-                const result = await callGoogleSheetJsonp(googleScriptUrl, params);
-                if (result && result.status === 'success') {
-                    updateSheetStatusUI('connected');
-                    return true;
-                }
-                throw new Error('INVALID_RESPONSE');
-            } catch (err) {
-                try {
-                    await sendNoCorsBeacon(googleScriptUrl, params);
-                    updateSheetStatusUI('connected');
-                    return true;
-                } catch (fallbackErr) {
-                    console.warn('Ralat Google Sheet:', fallbackErr);
-                    updateSheetStatusUI('error');
-                    showToast('Gagal hantar ke Google Sheet. Semak URL di tetapan Google Sheet.', 'error');
-                    return false;
-                }
-            }
-        }
-
         // Muat naik semua rekod sedia ada di skrin ke Google Sheet
         async function uploadAllBookingsToSheet() {
+            if (!isAdminUnlocked) return;
             const inputUrl = document.getElementById('googleScriptUrlInput').value.trim();
             if (inputUrl) {
                 googleScriptUrl = inputUrl;
@@ -932,7 +1028,7 @@ function formatSheetTime(val) {
                 await new Promise(r => setTimeout(r, 350));
             }
             if (successCount > 0) {
-                setSheetDiagMessage(`Selesai! ${successCount} rekod telah dihantar ke Google Sheet anda. Sila semak fail Google Sheet anda sekarang.`, 'success');
+                setSheetDiagMessage(`Selesai! ${successCount} rekod telah dihantar ke Google Sheet anda.`, 'success');
                 showToast(`${successCount} rekod berjaya dihantar ke Google Sheet!`);
             } else {
                 setSheetDiagMessage('Gagal memuat naik rekod. Sila semak semula URL Web App anda.', 'error');
@@ -941,10 +1037,7 @@ function formatSheetTime(val) {
 
         // Muat turun data terkini daripada Google Sheet
         async function syncFromGoogleSheet(pushIfSheetEmpty = false) {
-            if (!googleScriptUrl) {
-                openSheetSettingsModal();
-                return;
-            }
+            if (!googleScriptUrl) return;
             const syncIcon = document.getElementById('syncIcon');
             if (syncIcon) syncIcon.classList.add('animate-spin');
             updateSheetStatusUI('syncing');
@@ -967,18 +1060,13 @@ function formatSheetTime(val) {
                     throw new Error('INVALID_RESPONSE');
                 }
             } catch (err) {
-                // Jika JSONP disekat oleh dasar CSP pratonton blob, kekalkan data tempatan & aktifkan mod penghantaran terus
-                try {
-                    await sendNoCorsBeacon(googleScriptUrl, { action: 'ping' });
-                    updateSheetStatusUI('connected');
-                    if (pushIfSheetEmpty && bookings.length > 0) {
-                        for (const b of [...bookings].reverse()) {
-                            await pushToGoogleSheet({ action: 'create', booking: b });
-                        }
-                        showToast('Google Sheet disambung! Rekod telah dihantar ke Sheet.');
+                await fireReliableGetRequest(googleScriptUrl, { action: 'ping' });
+                updateSheetStatusUI('connected');
+                if (pushIfSheetEmpty && bookings.length > 0) {
+                    for (const b of [...bookings].reverse()) {
+                        await pushToGoogleSheet({ action: 'create', booking: b });
                     }
-                } catch (fallbackErr) {
-                    updateSheetStatusUI('error');
+                    showToast('Google Sheet disambung! Rekod telah dihantar ke Sheet.');
                 }
             } finally {
                 if (syncIcon) syncIcon.classList.remove('animate-spin');
@@ -1524,6 +1612,9 @@ function formatSheetTime(val) {
         // Tutup modal apabila klik di luar kotak
         document.getElementById('ticketModal').addEventListener('click', function(e) {
             if (e.target === this) closeModal();
+        });
+        document.getElementById('adminPinModal').addEventListener('click', function(e) {
+            if (e.target === this) closeAdminPinModal();
         });
         document.getElementById('sheetSettingsModal').addEventListener('click', function(e) {
             if (e.target === this) closeSheetSettingsModal();
